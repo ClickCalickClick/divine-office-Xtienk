@@ -1,0 +1,10 @@
+{
+  "app_id": "bleprobe",
+  "display_name": "BLE Probe",
+  "version": "0.2.0",
+  "author": "Jared",
+  "description": "Test app: measures the Bluetooth link between the X4 and a Mac running x4probe.py (X4 as server, and X4 as client).",
+  "entry": "index.lua",
+  "api": "2.21",
+  "permissions": ["ble"]
+}
