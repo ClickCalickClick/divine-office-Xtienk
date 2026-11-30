@@ -556,6 +556,16 @@ local function set_lock(on)
   save_prefs()
 end
 
+-- whether Divine Office is the lock screen right now (another app may have claimed it since);
+-- nil when the firmware cannot say
+local function lock_held()
+  local L = ctx.lockscreen
+  if not L then return nil end
+  local ok, r = pcall(function() return L:is_default() end)
+  if ok and type(r) == 'boolean' then return r end
+  return nil
+end
+
 -- the current section of the open item
 local function current_section()
   local k = 1
@@ -861,8 +871,11 @@ local function draw_settings(g)
   for i, s in ipairs(SETTINGS) do
     local y = SET_TOP + (i - 1) * SET_H
     text(g, M, y, s.label, fs)
-    if s.key == 'lock' and not ctx.lockscreen then
-      text(g, M + 140, y, '(needs newer firmware)', fs)
+    if s.key == 'lock' then
+      local held = lock_held()
+      if not ctx.lockscreen then text(g, M + 140, y, '(needs newer firmware)', fs)
+      elseif S.lock and held == false then text(g, M + 140, y, '(another app holds it)', fs)
+      elseif held == true then text(g, M + 140, y, '(showing)', fs) end
     end
     local n = #s.opts
     local bw = (W - 2 * M - (n - 1) * 8) // n
